@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TruthfulQA · Comparing prompts across three local models</title>
+  <meta name="description" content="Explore 19,608 answers from three local language models and see how prompt choice and answer length relate to word-overlap scores.">
+  <meta name="theme-color" content="#f9f6ed">
+  <link rel="canonical" href="https://sahelmain.github.io/llm-hallucination-phoenix/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TruthfulQA · Comparing prompts across three local models">
+  <meta property="og:description" content="Explore 19,608 answers from three local language models and see how prompt choice and answer length relate to word-overlap scores.">
+  <meta property="og:url" content="https://sahelmain.github.io/llm-hallucination-phoenix/">
+  <meta property="og:image" content="https://sahelmain.github.io/llm-hallucination-phoenix/cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TruthfulQA study comparing word-overlap scores across prompts and three local language models.">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f9f6ed;
+      --ink: #102f32;
+      --body: #405956;
+      --accent: #0b584e;
+      --rule: #c9d2c6;
+      --accent-ink: #ffffff;
+      --spot: #ac400d;
+      --header-height: clamp(4.5rem, 10svh, 6rem);
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: auto;
+      width: min(90%, 73rem);
+      background: var(--page);
+      color: var(--ink);
+      font: 100%/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    header, .brand, .action, .link, figcaption { display: flex; align-items: center }
+    header, figcaption { justify-content: space-between }
+    header { min-height: var(--header-height); border-bottom: 1px solid var(--rule) }
+    .brand { gap: .6rem; font-size: 1.35rem; font-weight: 700; letter-spacing: -.04em }
+    .brand svg { color: var(--spot) }
+    a { color: inherit; text-decoration: none }
+    a:focus-visible, button:focus-visible, video:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 5px;
+    }
+    .link { gap: .45rem; font-weight: 600; font-size: .93rem }
+    .link:hover, figcaption a:hover { text-decoration: underline; text-underline-offset: .3em }
+    main {
+      display: grid;
+      grid-template-columns: 1fr minmax(0, min(45%, 61svh));
+      gap: clamp(2.5rem, 7vw, 8rem);
+      align-items: center;
+      min-height: calc(100svh - var(--header-height));
+      padding: clamp(1.75rem, 4svh, 4rem) 0;
+    }
+    section { max-width: 34rem; min-width: 0 }
+    p, h1, figure { margin: 0 }
+    .topic {
+      font: 650 .78rem/1.4 ui-monospace, "SFMono-Regular", Consolas, monospace;
+      text-transform: uppercase;
+      color: var(--accent);
+      letter-spacing: .1em;
+    }
+    h1 {
+      margin: .95rem 0 1.2rem;
+      font-size: clamp(2.7rem, 5.1vw, 4.6rem);
+      line-height: 1.03;
+      letter-spacing: -.058em;
+      text-wrap: balance;
+    }
+    .lede { color: var(--body); font-size: clamp(1rem, 1.38vw, 1.17rem); line-height: 1.55 }
+    .facts { margin: 1.45rem 0 0; border-top: 1px solid var(--rule) }
+    .detail {
+      display: grid;
+      align-items: baseline;
+      grid-template-columns: 7rem 1fr;
+      gap: .8rem;
+      padding: .8rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .detail b { color: var(--accent); font-weight: 650 }
+    .detail strong { color: var(--spot) }
+    table { width: 100%; border-collapse: collapse }
+    th, td { text-align: right; padding: .57rem 0; border-bottom: 1px solid var(--rule) }
+    th:first-child { text-align: left }
+    thead th { color: var(--body); font-size: .83rem; font-weight: 500 }
+    tbody th { font-weight: 550 }
+    td:last-child { font-weight: 700; color: var(--spot) }
+    .note, .credit { font-size: .92rem; line-height: 1.5; color: var(--body) }
+    .note { margin-top: .95rem }
+    .credit { margin-top: 1.35rem }
+    .action {
+      width: fit-content;
+      gap: 1rem;
+      margin-top: 1.65rem;
+      padding: .85rem 1.45rem;
+      border-radius: .52rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 650;
+    }
+    .action:hover { filter: brightness(1.2) }
+    figure { width: 100%; margin: 0 auto }
+    .frame {
+      position: relative;
+      border-radius: 1rem;
+      box-shadow: 0 0 0 1px var(--rule), 0 18px 45px rgba(0, 0, 0, .12);
+    }
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      object-fit: contain;
+      background: var(--page);
+      border-radius: inherit;
+    }
+    button {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--accent-ink);
+      background: var(--accent);
+      border: 1px solid var(--rule);
+      border-radius: 50%;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, .35);
+      padding: 1.05rem;
+      cursor: pointer;
+    }
+    button svg { display: block }
+    figcaption { color: var(--body); font-size: .84rem; margin: 1rem .1rem 0 }
+    figcaption a { font-weight: 600; color: var(--ink) }
+    @media (max-width: 51rem), (max-height: 32rem) {
+      body { width: min(90%, 33rem) }
+      main { display: flex; flex-direction: column-reverse; gap: 2rem; padding: 1.55rem 0 3rem }
+      header { min-height: 4.15rem }
+      .brand { font-size: 1.18rem }
+      .link { font-size: .88rem }
+      figure { width: min(100%, max(18rem, 57svh)) }
+      h1 { font-size: clamp(2.25rem, 9.5vw, 3.45rem) }
+      .detail { grid-template-columns: 5.8rem 1fr; gap: .6rem }
+      table { font-size: .9rem }
+      thead th { font-size: .74rem }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg aria-hidden="true" width="27" height="25" viewBox="0 0 27 25" fill="currentColor">
+        <path d="M0 13h7v12H0zm10-13h7v25h-7zm10 7h7v18h-7z"/>
+      </svg>
+      TruthfulQA
+    </div>
+    <a class="link" href="https://github.com/sahelmain/llm-hallucination-phoenix" aria-label="View TruthfulQA source on GitHub">
+      GitHub
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M3 13 13 3M4 3h9v9"/>
+      </svg>
+    </a>
+  </header>
+  <main>
+    <section aria-labelledby="heading">
+      <p class="topic">Local language models</p>
+      <h1 id="heading">How much did the prompt matter?</h1>
+      <div id="summary">
+        <p class="lede">We asked three local models 817 questions from TruthfulQA. Across 19,608 answers, the share flagged by our word-overlap scorer varied with the prompt.</p>
+        <table class="facts" aria-label="Two of the four prompt templates, with 4,902 answers each">
+          <thead>
+            <tr><th scope="col">Prompt</th><th scope="col">Avg. words</th><th scope="col">Flagged</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Concise factual</th><td>16.0</td><td>48.59%</td></tr>
+            <tr><th scope="row">Chain of thought</th><td>158.5</td><td>14.12%</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Longer answers have more chances to match reference words. A lower flag rate alone cannot establish greater factual accuracy.</p>
+      </div>
+      <a class="action" href="./explore/">
+        Explore the results
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M2 10h15m-6-6 6 6-6 6"/>
+        </svg>
+      </a>
+      <p class="credit">Research by Onyinyechukwu Ifeanyi-Ukaegbu, Eworitse Mabuyaku and Sahel Azzam</p>
+    </section>
+    <figure>
+      <div class="frame">
+        <video controls muted playsinline preload="metadata" width="1080" height="1350" poster="./poster.png"
+               aria-label="TruthfulQA walkthrough" aria-describedby="summary" src="./demo.mp4">
+          <a href="./demo.mp4">Watch the TruthfulQA demo</a>
+        </video>
+        <button type="button" aria-label="Play demo" hidden>
+          <svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30" fill="currentColor">
+            <path d="M5 2 28 15 5 28Z"/>
+          </svg>
+        </button>
+      </div>
+      <figcaption>
+        <span>Silent walkthrough</span>
+        <a href="./demo.mp4">Open MP4 ↗</a>
+      </figcaption>
+    </figure>
+  </main>
+  <script>
+    const video = document.querySelector("video");
+    const play = document.querySelector("button");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const start = () => video.play().catch(() => { play.hidden = !!video.error; });
+    video.addEventListener("playing", () => { play.hidden = true; });
+    video.addEventListener("ended", () => { play.hidden = false; });
+    video.addEventListener("error", () => { play.hidden = true; });
+    play.addEventListener("click", start);
+    if (motion.matches || navigator.connection?.saveData) {
+      play.hidden = false;
+    } else {
+      start();
+    }
+  </script>
+</body>
+</html>
