@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f7f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Cpath%20fill=%22%2300695d%22%20d=%22M1%2012h5v11H1zm8-11h5v22H9zm8%206h5v16h-5z%22/%3E%3C/svg%3E">
 <title>TruthfulQA · Local model results</title>
 <style>
   :root {
@@ -682,7 +684,8 @@
 ]
 </script>
 <script>
-  if (location.hostname === 'sahelmain.github.io' && location.pathname.startsWith('/llm-hallucination-phoenix/explore/')) {
+  const hosted = /^https?:$/.test(location.protocol);
+  if (hosted && /\/llm-hallucination-phoenix\/explore\/(?:index\.html)?$/.test(location.pathname)) {
     document.getElementById('overview').hidden = false;
     if ('FontFace' in window) {
       document.fonts.add(new FontFace('Source Serif 4', 'url(../fonts/source-serif-4.woff2)', {
@@ -748,12 +751,39 @@
     }
   }
 
-  category.onchange = render;
+  // Only known public filters are shareable. The standalone HTML works offline too.
+  function restore() {
+    const query = new URLSearchParams(location.search);
+    const template = query.get('prompt');
+    const name = query.get('category');
+    selected = Array.from(prompts).some(b => b.dataset.template === template) ? template : '';
+    category.value = categories.includes(name) ? name : '';
+    render();
+  }
+  function update() {
+    render();
+    if (!hosted) return;
+    const next = new URL(location.href);
+    for (const [name, value] of [['prompt', selected], ['category', category.value]]) {
+      if (value) next.searchParams.set(name, value);
+      else next.searchParams.delete(name);
+    }
+    if (next.href !== location.href) {
+      try {
+        history.replaceState(null, '', next.href);
+      } catch (error) {
+        // A sandbox or a rapid burst of filter changes can block a history update.
+        if (error.name !== 'SecurityError') throw error;
+      }
+    }
+  }
+  category.onchange = update;
   for (const button of prompts) button.onclick = () => {
     selected = button.dataset.template;
-    render();
+    update();
   };
-  render();
+  window.addEventListener('popstate', restore);
+  restore();
 </script>
 </body>
 </html>

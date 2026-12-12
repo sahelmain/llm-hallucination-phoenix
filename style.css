@@ -258,6 +258,7 @@ footer strong {
   font-weight: 550;
 }
 dialog {
+  overscroll-behavior: contain;
   padding: 0;
   border-radius: 1.15rem;
   border: 1px solid var(--border);
@@ -305,6 +306,10 @@ video {
   color: var(--body);
 }
 #close {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
   position: absolute;
   top: 0.9rem;
   right: 0.9rem;
@@ -321,6 +326,7 @@ video {
   border-top: 1px solid var(--rule);
 }
 .chapters button {
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -337,6 +343,7 @@ video {
 }
 .chapters time {
   font: 500 0.8rem var(--mono);
+  font-variant-numeric: tabular-nums;
   color: var(--dim);
 }
 .chapters [aria-current] time {
@@ -481,18 +488,16 @@ video {
     width: 100%;
     margin-top: 1.5rem;
   }
-  .action {
-    padding: 0 0.85rem;
-    gap: 0.48rem;
-  }
+
   .heads {
     align-items: flex-start;
     flex-direction: column;
-    gap: 0.8rem;
+    gap: 0.32rem;
   }
   .duration {
     font-size: 0.69rem;
-    padding-left: 0.49rem;
+    padding-left: 0.45rem;
+    margin: 0;
   }
   footer {
     gap: 0.8rem;
@@ -501,11 +506,6 @@ video {
   }
 }
 @media (max-width: 390px) {
-  .action {
-    font-size: 0.81rem;
-    padding: 0 0.6rem;
-    gap: 0.32rem;
-  }
   .actions {
     gap: 0.5rem;
   }
@@ -652,11 +652,7 @@ h2 {
   font-weight: 540;
   line-height: 1.3;
   letter-spacing: -0.02em;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0.3rem;
-  transition:
-    color 0.16s,
-    border-color 0.16s;
+  transition: color 0.16s;
 }
 .sectors button:nth-child(odd) span {
   left: 0;
@@ -665,14 +661,13 @@ h2 {
   right: 0;
 }
 .sectors button:nth-child(-n + 2) span {
-  top: 5%;
+  top: 0.1rem;
 }
 .sectors button:nth-child(n + 3) span {
-  bottom: 6%;
+  bottom: 0.1rem;
 }
 .sectors button:is(:hover, :focus-visible, [aria-pressed="true"]) span {
   color: var(--spot);
-  border-color: var(--spot);
 }
 figcaption,
 figcaption span {
@@ -682,7 +677,7 @@ figcaption span {
   gap: 1.4rem;
 }
 figcaption {
-  margin-top: 1rem;
+  margin-top: 0.7rem;
   font-size: 0.84rem;
   color: var(--body);
 }
@@ -696,7 +691,7 @@ figcaption i {
   background: var(--accent);
 }
 figcaption span + span i {
-  background: #d76336;
+  background: #c75530;
 }
 #reset {
   min-width: 8em;
@@ -780,7 +775,7 @@ thead th {
   height: 0.55rem;
 }
 .track i {
-  background: var(--accent);
+  background: #c75530;
   display: block;
   height: 100%;
 }
@@ -819,7 +814,7 @@ aside p {
     font-size: clamp(0.71rem, 1.2vw, 0.86rem);
   }
   .wheel {
-    aspect-ratio: 1.21;
+    aspect-ratio: 1.2;
   }
   th,
   td {
@@ -866,34 +861,26 @@ aside p {
 }
 @media (max-width: 610px) {
   h1 {
-    font-size: 10.45vw;
+    font-size: 10.28vw;
+    letter-spacing: -0.047em;
     margin-top: 1rem;
   }
   .hero {
     padding-top: 2.6rem;
-    padding-bottom: 2.35rem;
-    gap: 2rem;
+    padding-bottom: 1.35rem;
+    gap: 1.6rem;
   }
   .atlas {
     padding: 0;
   }
   .wheel {
-    aspect-ratio: 1.03;
+    aspect-ratio: 0.98;
   }
   .wheel canvas {
-    height: 91%;
-    top: 4.5%;
+    height: 83%;
+    top: 8.5%;
   }
-  .sectors span {
-    font-size: clamp(0.63rem, 2.9vw, 0.86rem);
-    padding-bottom: 0.12rem;
-  }
-  .sectors button:nth-child(-n + 2) span {
-    top: 0;
-  }
-  .sectors button:nth-child(n + 3) span {
-    bottom: 0;
-  }
+
   figcaption {
     gap: clamp(0.55rem, 3.5vw, 1rem);
     font-size: clamp(0.69rem, 3.1vw, 0.8rem);
@@ -905,31 +892,202 @@ aside p {
     font-size: clamp(0.52rem, 2.3vw, 0.68rem);
   }
   .heads {
-    margin-bottom: 1.8rem;
+    margin-bottom: 1rem;
   }
   footer strong {
     display: block;
   }
-  th,
-  td {
-    font-size: clamp(0.75rem, 3.37vw, 0.94rem);
-    padding: 0.8rem 0.27rem;
-  }
-  th:last-child,
-  td:last-child {
-    width: 24%;
-  }
-  thead th {
-    font-size: clamp(0.55rem, 2.6vw, 0.7rem);
-    letter-spacing: 0;
-  }
-  .track {
-    display: none;
-  }
   .pct {
     display: block;
   }
-  .pct strong {
-    color: var(--accent);
+}
+
+@media (max-width: 610px) {
+  .intro .lede {
+    max-width: 100%;
   }
+  .actions {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    max-width: 25rem;
+  }
+  .action {
+    min-width: 0;
+    padding: 0 0.3rem;
+    font-size: clamp(0.82rem, 3.5vw, 0.94rem);
+    gap: 0.47rem;
+  }
+  .action svg {
+    width: 15px;
+  }
+
+  .github,
+  footer a,
+  .heads a,
+  .notes .inline {
+    min-height: 42px;
+  }
+
+  footer {
+    padding-block: 1.4rem;
+    gap: 0.3rem;
+  }
+}
+@media (max-width: 360px) {
+  .actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .action {
+    gap: 0.3rem;
+    font-size: 0.8rem;
+  }
+}
+.action:active {
+  transform: none;
+}
+
+@media (forced-colors: active) {
+  .action,
+  .chapters [aria-current] {
+    border: 1px solid ButtonText;
+  }
+  [aria-pressed="true"],
+  .chapters [aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+.sectors b {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--spot);
+  font: 500 clamp(0.71rem, 1vw, 0.94rem)/1.3 var(--mono);
+  letter-spacing: -0.03em;
+}
+
+.sectors button:nth-child(odd) span {
+  text-align: left;
+}
+.sectors button:nth-child(even) span {
+  text-align: right;
+}
+.sectors button:is(:focus-visible, [aria-pressed="true"]) span {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+}
+.sectors button:focus-visible {
+  outline-offset: 1px;
+  border-radius: 0.4rem;
+}
+#reset {
+  min-height: 44px;
+}
+
+@media (max-width: 610px) {
+  .sectors b {
+    font-size: clamp(0.69rem, 3vw, 0.84rem);
+    margin-top: 0.08rem;
+  }
+
+  figcaption {
+    margin-top: 0.58rem;
+  }
+
+  .columns {
+    gap: 1.6rem;
+  }
+  #findings-title {
+    font-size: clamp(1.72rem, 8.25vw, 2.35rem);
+  }
+  table,
+  tbody {
+    display: block;
+  }
+  thead {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 1rem 0;
+    position: relative;
+    row-gap: 1.35rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  tbody tr:first-child {
+    border-top: 1px solid var(--rule);
+  }
+  th,
+  td {
+    border: 0;
+    padding: 0;
+    font-size: 0.93rem;
+    text-align: left;
+  }
+  th:first-child {
+    font-weight: 600;
+  }
+  td:nth-child(2),
+  td:nth-child(3) {
+    font-size: clamp(0.74rem, 3.2vw, 0.88rem);
+    color: var(--body);
+  }
+  td:nth-child(2) {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+  }
+  td:nth-child(2)::after {
+    content: " words on average";
+  }
+  td:nth-child(3) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  td:nth-child(3)::after {
+    content: " flagged";
+  }
+  td:last-child {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    text-align: right;
+  }
+  .pct strong {
+    color: var(--spot);
+    font: 500 0.94rem/1.5 var(--mono);
+  }
+  .pct .track {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3rem;
+    height: 0.42rem;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .method {
+    margin-top: 1.25rem;
+    line-height: 1.6;
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

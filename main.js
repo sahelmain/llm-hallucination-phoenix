@@ -44,6 +44,13 @@ markChapter();
 // Counts from the four prompt groups in the scored TruthfulQA run.
 // Quadrants follow the order of the corresponding buttons on the page.
 const prompts = [692, 2382, 1384, 1514];
+const templates = [
+  "chain_of_thought",
+  "concise_factual",
+  "strict_abstain",
+  "factual_direct",
+];
+const explore = document.querySelector(".actions a");
 const perPrompt = 4902;
 const surface = document.querySelector(".wheel canvas");
 const context = surface.getContext("2d");
@@ -95,7 +102,7 @@ function plot(active) {
     context.globalAlpha = active === -1 || i === active ? 1 : 0.23;
     context.fillStyle = "#00675b";
     context.fill(plots[i].no);
-    context.fillStyle = "#d15730";
+    context.fillStyle = "#c75530";
     context.fill(plots[i].yes);
     context.beginPath();
     context.strokeStyle = active === i ? "#00675b" : "#9eb6ab";
@@ -120,6 +127,7 @@ function show(active) {
 }
 function choose(i) {
   selected = i;
+  explore.href = i < 0 ? "./explore/" : "./explore/?prompt=" + templates[i];
   reset.disabled = i === -1;
   reset.textContent = i === -1 ? "1 dot per answer" : "All prompts";
   sectors.forEach((button, index) =>
@@ -130,7 +138,7 @@ function choose(i) {
 sectors.forEach((button, i) => {
   button.addEventListener("click", () => choose(selected === i ? -1 : i));
   button.addEventListener("pointerenter", (e) => {
-    if (e.pointerType === "mouse") show(i);
+    if (e.pointerType === "mouse" && selected === -1) show(i);
   });
   button.addEventListener("pointerleave", () => show(selected));
 });

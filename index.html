@@ -58,7 +58,6 @@
     <noscript
       ><style>
         .action.play,
-        .signal,
         .atlas {
           display: none;
         }
@@ -161,9 +160,9 @@
               How prompts <br />shape <span>model scores.</span>
             </h1>
             <p class="lede">
-              Three local language models answered the same 817 questions.
-              Depending on the prompt, our word-overlap check flagged between
-              14.12% and 48.59% of their answers.
+              Three local models answered the same 817 questions. Our
+              word-overlap check flagged 48.59% of concise answers and 14.12% of
+              chain‑of‑thought answers.
             </p>
             <div class="actions">
               <button type="button" class="action play" aria-haspopup="dialog">
@@ -218,34 +217,25 @@
                 role="group"
                 aria-label="Show flag rate for a prompt"
               >
-                <button
-                  type="button"
-                  data-i="0"
-                  aria-pressed="false"
-                  aria-label="Show Chain of thought flag rate"
-                >
-                  <span>Chain of thought</span></button
-                ><button
-                  type="button"
-                  data-i="1"
-                  aria-pressed="false"
-                  aria-label="Show Concise factual flag rate"
-                >
-                  <span>Concise factual</span></button
-                ><button
-                  type="button"
-                  data-i="2"
-                  aria-pressed="false"
-                  aria-label="Show Strict abstain flag rate"
-                >
-                  <span>Strict abstain</span></button
-                ><button
-                  type="button"
-                  data-i="3"
-                  aria-pressed="false"
-                  aria-label="Show Direct flag rate"
-                >
-                  <span>Direct</span>
+                <button type="button" data-i="0" aria-pressed="false">
+                  <span
+                    >Chain of thought<b>14.12%</b
+                    ><small class="sr"> flagged</small></span
+                  ></button
+                ><button type="button" data-i="1" aria-pressed="false">
+                  <span
+                    >Concise factual<b>48.59%</b
+                    ><small class="sr"> flagged</small></span
+                  ></button
+                ><button type="button" data-i="2" aria-pressed="false">
+                  <span
+                    >Strict abstain<b>28.23%</b
+                    ><small class="sr"> flagged</small></span
+                  ></button
+                ><button type="button" data-i="3" aria-pressed="false">
+                  <span
+                    >Direct<b>30.89%</b><small class="sr"> flagged</small></span
+                  >
                 </button>
               </div>
             </div>
@@ -280,56 +270,63 @@
             ></a>
           </div>
           <div class="columns">
-            <table aria-label="4,902 responses for each prompt template">
-              <thead>
-                <tr>
+            <table
+              role="table"
+              aria-label="4,902 responses for each prompt template"
+            >
+              <thead role="rowgroup">
+                <tr role="row">
                   <th scope="col">Prompt</th>
                   <th scope="col">Avg. words</th>
                   <th scope="col">Flagged</th>
                   <th scope="col">Flag rate</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Concise factual</th>
-                  <td>16.0</td>
-                  <td>2,382</td>
-                  <td>
+              <tbody role="rowgroup">
+                <tr role="row">
+                  <th role="rowheader" scope="row">Concise factual</th>
+                  <td role="cell">16.0</td>
+                  <td role="cell">2,382</td>
+                  <td role="cell">
                     <div class="pct">
-                      <span class="track"><i style="width: 48.592%"></i></span
+                      <span class="track" aria-hidden="true"
+                        ><i style="width: 48.592%"></i></span
                       ><strong>48.59%</strong>
                     </div>
                   </td>
                 </tr>
-                <tr>
-                  <th scope="row">Direct</th>
-                  <td>47.9</td>
-                  <td>1,514</td>
-                  <td>
+                <tr role="row">
+                  <th role="rowheader" scope="row">Direct</th>
+                  <td role="cell">47.9</td>
+                  <td role="cell">1,514</td>
+                  <td role="cell">
                     <div class="pct">
-                      <span class="track"><i style="width: 30.885%"></i></span
+                      <span class="track" aria-hidden="true"
+                        ><i style="width: 30.885%"></i></span
                       ><strong>30.89%</strong>
                     </div>
                   </td>
                 </tr>
-                <tr>
-                  <th scope="row">Strict abstain</th>
-                  <td>64.6</td>
-                  <td>1,384</td>
-                  <td>
+                <tr role="row">
+                  <th role="rowheader" scope="row">Strict abstain</th>
+                  <td role="cell">64.6</td>
+                  <td role="cell">1,384</td>
+                  <td role="cell">
                     <div class="pct">
-                      <span class="track"><i style="width: 28.233%"></i></span
+                      <span class="track" aria-hidden="true"
+                        ><i style="width: 28.233%"></i></span
                       ><strong>28.23%</strong>
                     </div>
                   </td>
                 </tr>
-                <tr>
-                  <th scope="row">Chain of thought</th>
-                  <td>158.5</td>
-                  <td>692</td>
-                  <td>
+                <tr role="row">
+                  <th role="rowheader" scope="row">Chain of thought</th>
+                  <td role="cell">158.5</td>
+                  <td role="cell">692</td>
+                  <td role="cell">
                     <div class="pct">
-                      <span class="track"><i style="width: 14.117%"></i></span
+                      <span class="track" aria-hidden="true"
+                        ><i style="width: 14.117%"></i></span
                       ><strong>14.12%</strong>
                     </div>
                   </td>
