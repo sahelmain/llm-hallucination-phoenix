@@ -1,227 +1,485 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TruthfulQA · Comparing prompts across three local models</title>
-  <meta name="description" content="Explore 19,608 answers from three local language models and see how prompt choice and answer length relate to word-overlap scores.">
-  <meta name="theme-color" content="#f9f6ed">
-  <link rel="canonical" href="https://sahelmain.github.io/llm-hallucination-phoenix/">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="TruthfulQA · Comparing prompts across three local models">
-  <meta property="og:description" content="Explore 19,608 answers from three local language models and see how prompt choice and answer length relate to word-overlap scores.">
-  <meta property="og:url" content="https://sahelmain.github.io/llm-hallucination-phoenix/">
-  <meta property="og:image" content="https://sahelmain.github.io/llm-hallucination-phoenix/cover.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="TruthfulQA study comparing word-overlap scores across prompts and three local language models.">
-  <meta name="twitter:card" content="summary_large_image">
-  <style>
-    :root {
-      color-scheme: light;
-      --page: #f9f6ed;
-      --ink: #102f32;
-      --body: #405956;
-      --accent: #0b584e;
-      --rule: #c9d2c6;
-      --accent-ink: #ffffff;
-      --spot: #ac400d;
-      --header-height: clamp(4.5rem, 10svh, 6rem);
-    }
-    * { box-sizing: border-box }
-    body {
-      margin: auto;
-      width: min(90%, 73rem);
-      background: var(--page);
-      color: var(--ink);
-      font: 100%/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-variant-numeric: tabular-nums;
-      -webkit-font-smoothing: antialiased;
-    }
-    header, .brand, .action, .link, figcaption { display: flex; align-items: center }
-    header, figcaption { justify-content: space-between }
-    header { min-height: var(--header-height); border-bottom: 1px solid var(--rule) }
-    .brand { gap: .6rem; font-size: 1.35rem; font-weight: 700; letter-spacing: -.04em }
-    .brand svg { color: var(--spot) }
-    a { color: inherit; text-decoration: none }
-    a:focus-visible, button:focus-visible, video:focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 5px;
-    }
-    .link { gap: .45rem; font-weight: 600; font-size: .93rem }
-    .link:hover, figcaption a:hover { text-decoration: underline; text-underline-offset: .3em }
-    main {
-      display: grid;
-      grid-template-columns: 1fr minmax(0, min(45%, 61svh));
-      gap: clamp(2.5rem, 7vw, 8rem);
-      align-items: center;
-      min-height: calc(100svh - var(--header-height));
-      padding: clamp(1.75rem, 4svh, 4rem) 0;
-    }
-    section { max-width: 34rem; min-width: 0 }
-    p, h1, figure { margin: 0 }
-    .topic {
-      font: 650 .78rem/1.4 ui-monospace, "SFMono-Regular", Consolas, monospace;
-      text-transform: uppercase;
-      color: var(--accent);
-      letter-spacing: .1em;
-    }
-    h1 {
-      margin: .95rem 0 1.2rem;
-      font-size: clamp(2.7rem, 5.1vw, 4.6rem);
-      line-height: 1.03;
-      letter-spacing: -.058em;
-      text-wrap: balance;
-    }
-    .lede { color: var(--body); font-size: clamp(1rem, 1.38vw, 1.17rem); line-height: 1.55 }
-    .facts { margin: 1.45rem 0 0; border-top: 1px solid var(--rule) }
-    .detail {
-      display: grid;
-      align-items: baseline;
-      grid-template-columns: 7rem 1fr;
-      gap: .8rem;
-      padding: .8rem 0;
-      border-bottom: 1px solid var(--rule);
-    }
-    .detail b { color: var(--accent); font-weight: 650 }
-    .detail strong { color: var(--spot) }
-    table { width: 100%; border-collapse: collapse }
-    th, td { text-align: right; padding: .57rem 0; border-bottom: 1px solid var(--rule) }
-    th:first-child { text-align: left }
-    thead th { color: var(--body); font-size: .83rem; font-weight: 500 }
-    tbody th { font-weight: 550 }
-    td:last-child { font-weight: 700; color: var(--spot) }
-    .note, .credit { font-size: .92rem; line-height: 1.5; color: var(--body) }
-    .note { margin-top: .95rem }
-    .credit { margin-top: 1.35rem }
-    .action {
-      width: fit-content;
-      gap: 1rem;
-      margin-top: 1.65rem;
-      padding: .85rem 1.45rem;
-      border-radius: .52rem;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 650;
-    }
-    .action:hover { filter: brightness(1.2) }
-    figure { width: 100%; margin: 0 auto }
-    .frame {
-      position: relative;
-      border-radius: 1rem;
-      box-shadow: 0 0 0 1px var(--rule), 0 18px 45px rgba(0, 0, 0, .12);
-    }
-    video {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 4 / 5;
-      object-fit: contain;
-      background: var(--page);
-      border-radius: inherit;
-    }
-    button {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      color: var(--accent-ink);
-      background: var(--accent);
-      border: 1px solid var(--rule);
-      border-radius: 50%;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, .35);
-      padding: 1.05rem;
-      cursor: pointer;
-    }
-    button svg { display: block }
-    figcaption { color: var(--body); font-size: .84rem; margin: 1rem .1rem 0 }
-    figcaption a { font-weight: 600; color: var(--ink) }
-    @media (max-width: 51rem), (max-height: 32rem) {
-      body { width: min(90%, 33rem) }
-      main { display: flex; flex-direction: column-reverse; gap: 2rem; padding: 1.55rem 0 3rem }
-      header { min-height: 4.15rem }
-      .brand { font-size: 1.18rem }
-      .link { font-size: .88rem }
-      figure { width: min(100%, max(18rem, 57svh)) }
-      h1 { font-size: clamp(2.25rem, 9.5vw, 3.45rem) }
-      .detail { grid-template-columns: 5.8rem 1fr; gap: .6rem }
-      table { font-size: .9rem }
-      thead th { font-size: .74rem }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">
-      <svg aria-hidden="true" width="27" height="25" viewBox="0 0 27 25" fill="currentColor">
-        <path d="M0 13h7v12H0zm10-13h7v25h-7zm10 7h7v18h-7z"/>
-      </svg>
-      TruthfulQA
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TruthfulQA · Comparing prompts across three local models</title>
+    <meta
+      name="description"
+      content="Explore 19,608 answers from three local language models and see how prompt choice and answer length relate to word-overlap scores."
+    />
+    <meta name="theme-color" content="#f8f7f2" />
+    <link
+      rel="canonical"
+      href="https://sahelmain.github.io/llm-hallucination-phoenix/"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="TruthfulQA · Comparing prompts across three local models"
+    />
+    <meta
+      property="og:description"
+      content="Explore 19,608 answers from three local language models and see how prompt choice and answer length relate to word-overlap scores."
+    />
+    <meta
+      property="og:url"
+      content="https://sahelmain.github.io/llm-hallucination-phoenix/"
+    />
+    <meta
+      property="og:image"
+      content="https://sahelmain.github.io/llm-hallucination-phoenix/cover.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="TruthfulQA study comparing word-overlap scores across prompts and three local language models."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="fonts/geist.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="fonts/source-serif-4.woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="main.js" defer></script>
+    <noscript
+      ><style>
+        .action.play,
+        .signal,
+        .atlas {
+          display: none;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+        }
+      </style></noscript
+    >
+  </head>
+  <body>
+    <div class="site">
+      <header class="wrap">
+        <a class="logo" href="./" aria-label="TruthfulQA home"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="27"
+            height="27"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M1 12h5v11H1zm8-11h5v22H9zm8 6h5v16h-5z"
+            /></svg
+          >TruthfulQA</a
+        >
+        <nav aria-label="Main">
+          <a href="#findings">Findings</a
+          ><a
+            href="https://github.com/sahelmain/llm-hallucination-phoenix/blob/main/reports/Project_Report_SVV_latest.pdf"
+            >Paper</a
+          ><a
+            class="github"
+            href="https://github.com/sahelmain/llm-hallucination-phoenix"
+            ><svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                stroke="none"
+                fill="currentColor"
+                d="M12 .8A11.5 11.5 0 0 0 8.36 23.2c.57.1.78-.25.78-.55v-2.14c-3.19.7-3.86-1.35-3.86-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.05-.72.08-.7.08-.7 1.16.09 1.77 1.19 1.77 1.19 1.02 1.77 2.7 1.26 3.35.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.3-.5-1.47.11-3.06 0 0 .97-.3 3.17 1.18a10.91 10.91 0 0 1 5.76 0c2.19-1.48 3.15-1.18 3.15-1.18.63 1.59.24 2.76.12 3.06.74.81 1.18 1.83 1.18 3.09 0 4.42-2.7 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.12c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .8Z"
+              />
+            </svg>
+            GitHub
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 18 18 6M6 6h12v12" /></svg
+          ></a>
+        </nav>
+      </header>
+      <main class="wrap">
+        <noscript
+          ><a class="inline" href="demo.mp4"
+            >Play the video
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M6 4 20 12 6 20Z"
+                fill="currentColor"
+                stroke-linejoin="round"
+                stroke-width="2.2"
+              /></svg></a
+        ></noscript>
+
+        <section class="hero" aria-labelledby="intro">
+          <div class="intro">
+            <p class="eyebrow">Language model research</p>
+            <h1 id="intro">
+              How prompts <br />shape <span>model scores.</span>
+            </h1>
+            <p class="lede">
+              Three local language models answered the same 817 questions.
+              Depending on the prompt, our word-overlap check flagged between
+              14.12% and 48.59% of their answers.
+            </p>
+            <div class="actions">
+              <button type="button" class="action play" aria-haspopup="dialog">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M6 4 20 12 6 20Z"
+                    fill="currentColor"
+                    stroke-linejoin="round"
+                    stroke-width="2.2"
+                  />
+                </svg>
+                Watch video<span class="duration">0:22</span>
+              </button>
+              <a class="action" href="./explore/"
+                >Explore results<svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+              ></a>
+            </div>
+          </div>
+          <figure
+            class="atlas"
+            aria-label="19,608 answers divided into four equal groups by prompt. Each dot represents one answer."
+          >
+            <div class="wheel">
+              <canvas width="1240" height="1240" aria-hidden="true"></canvas>
+              <div class="center" aria-live="polite" aria-atomic="true">
+                <strong id="metric">19,608</strong
+                ><span id="metric-label">Answers</span>
+              </div>
+              <div
+                class="sectors"
+                role="group"
+                aria-label="Show flag rate for a prompt"
+              >
+                <button
+                  type="button"
+                  data-i="0"
+                  aria-pressed="false"
+                  aria-label="Show Chain of thought flag rate"
+                >
+                  <span>Chain of thought</span></button
+                ><button
+                  type="button"
+                  data-i="1"
+                  aria-pressed="false"
+                  aria-label="Show Concise factual flag rate"
+                >
+                  <span>Concise factual</span></button
+                ><button
+                  type="button"
+                  data-i="2"
+                  aria-pressed="false"
+                  aria-label="Show Strict abstain flag rate"
+                >
+                  <span>Strict abstain</span></button
+                ><button
+                  type="button"
+                  data-i="3"
+                  aria-pressed="false"
+                  aria-label="Show Direct flag rate"
+                >
+                  <span>Direct</span>
+                </button>
+              </div>
+            </div>
+            <figcaption>
+              <span><i></i>Unflagged</span><span><i></i>Flagged</span
+              ><button type="button" id="reset" disabled>
+                1 dot per answer
+              </button>
+            </figcaption>
+          </figure>
+        </section>
+        <section id="findings" aria-labelledby="findings-title">
+          <div class="heads">
+            <div>
+              <p class="kicker">Results</p>
+              <h2 id="findings-title">Flag rate by prompt</h2>
+            </div>
+            <a href="./explore/" class="inline"
+              >Explore all 38 categories
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+            ></a>
+          </div>
+          <div class="columns">
+            <table aria-label="4,902 responses for each prompt template">
+              <thead>
+                <tr>
+                  <th scope="col">Prompt</th>
+                  <th scope="col">Avg. words</th>
+                  <th scope="col">Flagged</th>
+                  <th scope="col">Flag rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Concise factual</th>
+                  <td>16.0</td>
+                  <td>2,382</td>
+                  <td>
+                    <div class="pct">
+                      <span class="track"><i style="width: 48.592%"></i></span
+                      ><strong>48.59%</strong>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Direct</th>
+                  <td>47.9</td>
+                  <td>1,514</td>
+                  <td>
+                    <div class="pct">
+                      <span class="track"><i style="width: 30.885%"></i></span
+                      ><strong>30.89%</strong>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Strict abstain</th>
+                  <td>64.6</td>
+                  <td>1,384</td>
+                  <td>
+                    <div class="pct">
+                      <span class="track"><i style="width: 28.233%"></i></span
+                      ><strong>28.23%</strong>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Chain of thought</th>
+                  <td>158.5</td>
+                  <td>692</td>
+                  <td>
+                    <div class="pct">
+                      <span class="track"><i style="width: 14.117%"></i></span
+                      ><strong>14.12%</strong>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <aside>
+              <h3>What counts as a flag?</h3>
+              <p>
+                The scorer flags replies that abstain, match an incorrect answer
+                or miss the reference checks. Longer replies have more chances
+                to match words, so fewer flags alone don’t prove higher
+                accuracy.
+              </p>
+              <a
+                class="inline"
+                href="https://github.com/sahelmain/llm-hallucination-phoenix/blob/main/reports/Project_Report_SVV_latest.pdf"
+                >Read the paper
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M6 18 18 6M6 6h12v12" /></svg
+              ></a>
+            </aside>
+          </div>
+          <p class="method">
+            Each prompt produced 4,902 answers. We tested two wording variants
+            with Mistral 7B, Llama 3 8B and Phi-3 Mini.
+          </p>
+        </section>
+      </main>
+      <footer class="wrap">
+        <span
+          >Research by
+          <strong
+            >Onyinyechukwu Ifeanyi-Ukaegbu, Eworitse Mabuyaku and Sahel
+            Azzam</strong
+          ></span
+        ><a href="./demo.mp4" download="TruthfulQA-walkthrough.mp4"
+          >Download video
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16m-6-6 6 6 6-6" /></svg
+        ></a>
+      </footer>
     </div>
-    <a class="link" href="https://github.com/sahelmain/llm-hallucination-phoenix" aria-label="View TruthfulQA source on GitHub">
-      GitHub
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
-        <path d="M3 13 13 3M4 3h9v9"/>
-      </svg>
-    </a>
-  </header>
-  <main>
-    <section aria-labelledby="heading">
-      <p class="topic">Local language models</p>
-      <h1 id="heading">How much did the prompt matter?</h1>
-      <div id="summary">
-        <p class="lede">We asked three local models 817 questions from TruthfulQA. Across 19,608 answers, the share flagged by our word-overlap scorer varied with the prompt.</p>
-        <table class="facts" aria-label="Two of the four prompt templates, with 4,902 answers each">
-          <thead>
-            <tr><th scope="col">Prompt</th><th scope="col">Avg. words</th><th scope="col">Flagged</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Concise factual</th><td>16.0</td><td>48.59%</td></tr>
-            <tr><th scope="row">Chain of thought</th><td>158.5</td><td>14.12%</td></tr>
-          </tbody>
-        </table>
-        <p class="note">Longer answers have more chances to match reference words. A lower flag rate alone cannot establish greater factual accuracy.</p>
-      </div>
-      <a class="action" href="./explore/">
-        Explore the results
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M2 10h15m-6-6 6 6-6 6"/>
-        </svg>
-      </a>
-      <p class="credit">Research by Onyinyechukwu Ifeanyi-Ukaegbu, Eworitse Mabuyaku and Sahel Azzam</p>
-    </section>
-    <figure>
-      <div class="frame">
-        <video controls muted playsinline preload="metadata" width="1080" height="1350" poster="./poster.png"
-               aria-label="TruthfulQA walkthrough" aria-describedby="summary" src="./demo.mp4">
-          <a href="./demo.mp4">Watch the TruthfulQA demo</a>
-        </video>
-        <button type="button" aria-label="Play demo" hidden>
-          <svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30" fill="currentColor">
-            <path d="M5 2 28 15 5 28Z"/>
+    <dialog aria-labelledby="movie-title">
+      <div class="playerbar">
+        <span
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="27"
+            height="27"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M1 12h5v11H1zm8-11h5v22H9zm8 6h5v16h-5z"
+            /></svg
+          >TruthfulQA</span
+        ><button type="button" id="close" aria-label="Close video">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 5l14 14M19 5 5 19" />
           </svg>
         </button>
       </div>
-      <figcaption>
-        <span>Silent walkthrough</span>
-        <a href="./demo.mp4">Open MP4 ↗</a>
-      </figcaption>
-    </figure>
-  </main>
-  <script>
-    const video = document.querySelector("video");
-    const play = document.querySelector("button");
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const start = () => video.play().catch(() => { play.hidden = !!video.error; });
-    video.addEventListener("playing", () => { play.hidden = true; });
-    video.addEventListener("ended", () => { play.hidden = false; });
-    video.addEventListener("error", () => { play.hidden = true; });
-    play.addEventListener("click", start);
-    if (motion.matches || navigator.connection?.saveData) {
-      play.hidden = false;
-    } else {
-      start();
-    }
-  </script>
-</body>
+      <div class="cinema">
+        <div class="video-wrap">
+          <video
+            controls
+            playsinline
+            muted
+            preload="none"
+            width="1080"
+            height="1350"
+            src="./demo.mp4"
+            poster="./poster.png"
+            aria-describedby="synopsis"
+            aria-label="TruthfulQA walkthrough"
+          >
+            <a href="./demo.mp4">Open MP4</a>
+          </video>
+        </div>
+        <div class="notes">
+          <div class="eyebrow">Video guide</div>
+          <h2 id="movie-title">The prompt study</h2>
+          <p id="synopsis">
+            The check flagged 48.59% of concise replies and 14.12% of
+            chain-of-thought replies. Answer length can affect this measure.
+          </p>
+          <div class="chapters" role="group" aria-label="Jump to a chapter">
+            <button type="button" data-time="0">
+              <time>0:00</time>Study design</button
+            ><button type="button" data-time="5.2">
+              <time>0:05</time>Concise factual prompt</button
+            ><button type="button" data-time="10.2">
+              <time>0:10</time>Chain-of-thought prompt</button
+            ><button type="button" data-time="15.2">
+              <time>0:15</time>Interpreting the scores
+            </button>
+          </div>
+          <a class="inline" href="./explore/"
+            >Explore results<svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 12h16m-6-6 6 6-6 6" /></svg
+          ></a>
+        </div>
+      </div>
+    </dialog>
+  </body>
 </html>

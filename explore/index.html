@@ -6,139 +6,185 @@
 <title>TruthfulQA · Local model results</title>
 <style>
   :root {
-    --ink: #102936;
-    --subtle: #475e6a;
-    --edge: #d2dfe3;
-    --teal: #00796b;
-    --mint: #89efcf;
-    --track: #e6edef;
+    color-scheme: light;
+    --paper: #f8f7f2;
+    --ink: #132f30;
+    --subtle: #50635f;
+    --edge: #c9d0c7;
+    --teal: #00695d;
+    --rust: #b54825;
+    --track: #e2e6de;
+    --serif: "Source Serif 4", Charter, Georgia, serif;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    --label: 9rem;
+    --value: 6.1rem;
   }
   * { box-sizing: border-box }
   body {
     margin: 0;
     color: var(--ink);
-    background: #f4f7f7;
-    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--paper);
+    font: 1rem/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
   }
-  main { width: min(1040px, 94%); margin: 0 auto }
-  header, .brand, .title, .chart-heading, .legend, footer {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  ::selection { color: #fff; background: var(--teal) }
+  main { width: min(91%, 69rem); margin: auto }
+  header, nav, .brand, .title, .chart-heading, .legend, footer, .scale {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   }
-  header { padding: 16px 0; border-bottom: 1px solid var(--edge) }
-  .brand { font-size: 22px; font-weight: 700; letter-spacing: -0.6px }
-  .brand span { color: var(--subtle); font-size: 16px; font-weight: 500; letter-spacing: 0 }
+  header { min-height: 4.75rem; border-bottom: 1px solid var(--edge) }
+  .brand { font-size: 1.38rem; font-weight: 700; letter-spacing: -.05em; gap: .6rem }
   .mark {
-    width: 28px; height: 26px; background: var(--teal);
+    width: 1.6rem; height: 1.5rem; background: var(--teal);
     clip-path: polygon(0 53%, 26% 53%, 26% 100%, 37% 100%, 37% 0, 63% 0, 63% 100%, 74% 100%, 74% 26%, 100% 26%, 100% 100%, 0 100%);
   }
   button, select { color: inherit; font: inherit; cursor: pointer }
   button { background: transparent; border: 0; font-weight: 600 }
-  button:focus-visible, select:focus-visible { outline: 3px solid #245ccd; outline-offset: 3px }
-  #method { color: var(--teal); padding: 6px 0 }
-  #method:hover { text-decoration: underline }
-  .title { margin: 22px 0 18px }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: .25rem }
+  nav { gap: clamp(1rem, 3vw, 2.25rem); font-size: .91rem }
+  nav a, #method { color: var(--teal); font-weight: 600; text-decoration: none; padding: .65rem 0 }
+  nav a:hover, #method:hover { text-decoration: underline; text-underline-offset: .25rem }
+  .title { margin: clamp(1.5rem,4vh,3.5rem) 0 1.5rem; align-items: end }
   h1, h2, p, dl, dd { margin: 0 }
-  h1 { font-size: clamp(28px, 3.55vw, 37px); line-height: 1.15; letter-spacing: -1.1px }
-  .subtitle { color: var(--subtle); font-size: 17px; margin-top: 6px }
+  h1, h2, dd { font-family: var(--serif); font-weight: 500; letter-spacing: -.038em; line-height: 1.1 }
+  h1 { font-size: clamp(2.1rem, 4.23vw, 3.45rem); text-wrap: balance }
+  h2 { font-size: clamp(1.65rem, 3vw, 2.1rem) }
+  .subtitle { margin-top: .7rem; color: var(--subtle) }
+  .category { flex: none; width: 16.5rem; max-width: 100% }
+  .category span, dt, .note strong {
+    display: block; color: var(--subtle); text-transform: uppercase;
+    font: 600 .71rem/1.4 var(--mono); letter-spacing: .095em;
+  }
   select {
-    border: 1px solid #acbec5; border-radius: 9px; padding: 10px;
-    max-width: 100%; font-weight: 600; background: white;
+    width: 100%; min-height: 2.9rem; padding: .6rem .8rem; border: 1px solid #879991;
+    border-radius: .3rem; background-color: #fffefa; margin-top: .35rem;
   }
-  .prompts {
-    display: flex; gap: 5px; padding: 4px;
-    background: #e3ebed; border-radius: 12px;
+  .prompts { display: flex; border-block: 1px solid var(--edge) }
+  .prompts button {
+    flex: auto; position: relative; padding: .85rem .5rem; font-size: .95rem;
+    color: var(--subtle); transition: background-color .15s;
   }
-  .prompts button { flex: auto; padding: 10px 5px; border-radius: 9px }
-  .prompts button:hover { background: #f7fafa }
-  .prompts [aria-pressed="true"], .prompts [aria-pressed="true"]:hover {
-    color: white; background: var(--teal);
+  .prompts button:hover { color: var(--ink); background: #e9ede6 }
+  .prompts [aria-pressed="true"] { color: var(--teal); background: #e3eee7 }
+  .prompts [aria-pressed="true"]::after {
+    content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--teal);
   }
   .stats {
-    display: grid; grid-template-columns: 1fr 1.3fr 1fr;
-    color: white; background: var(--ink); padding: 20px 0; margin: 16px 0;
-    border-radius: 15px;
+    display: grid; grid-template-columns: 1fr 1.35fr 1fr;
+    padding: clamp(1.35rem, 3.6vh, 2.75rem) 0;
+    border-bottom: 1px solid var(--ink);
   }
-  .stats div { padding: 0 26px }
-  .stats div + div { border-left: 1px solid #41606c }
-  dt { color: #d4e2e8; font-weight: 500; font-size: 16px }
-  dd { font-weight: 650; font-size: clamp(32px, 4.1vw, 46px); line-height: 1.25; letter-spacing: -1.2px }
-  #rate { color: var(--mint) }
-  .denominator { font-size: .61em; color: #d4e2e8; font-weight: 500; white-space: nowrap }
-  section { padding: 21px 26px; background: white; border: 1px solid var(--edge); border-radius: 15px }
-  h2 { font-size: 23px; letter-spacing: -.45px }
-  .legend { font-size: 15px; color: var(--subtle); gap: 7px }
-  .key, .marker { width: 3px; height: 22px; background: var(--ink); box-shadow: 0 0 0 2px white }
-  .model { display: grid; align-items: center; grid-template-columns: 145px 1fr 98px; margin-top: 16px }
-  .model { position: relative }
+  .stats div + div { border-left: 1px solid var(--edge); padding-left: clamp(1rem, 4vw, 3.5rem) }
+  dd { margin-top: .35rem; font-size: clamp(2rem, 4.4vw, 3.7rem); font-variant-numeric: lining-nums tabular-nums }
+  #rate { color: var(--teal) }
+  .denominator { font-size: .58em; color: var(--subtle); letter-spacing: -.025em; white-space: nowrap }
+  section { padding: clamp(1.4rem,3.5vh,2.5rem) 0 0 }
+  .chart-heading { margin-bottom: 1.5rem }
+  .legend { font-size: .9rem; color: var(--subtle); gap: .6rem }
+  .key, .marker { width: 3px; height: 1.1rem; background: var(--rust); box-shadow: 0 0 0 2px var(--paper) }
+  .model {
+    display: grid; grid-template-columns: var(--label) 1fr var(--value);
+    align-items: center; margin-top: 1.1rem; position: relative;
+  }
   .model:hover::after, .model:focus-visible::after {
-    content: attr(aria-label); position: absolute; bottom: calc(100% + 6px);
-    left: 0; z-index: 1; padding: 7px 11px; pointer-events: none;
-    color: white; background: var(--ink); border-radius: 6px; font-size: 14px;
+    content: attr(aria-label); position: absolute; bottom: calc(100% + .45rem);
+    left: 0; z-index: 1; padding: .55rem .85rem; pointer-events: none;
+    color: #fff; background: var(--ink); border-radius: .3rem; font-size: .91rem;
   }
-  .label, .value { font-size: 21px; font-weight: 620; letter-spacing: -.3px }
-  .value { text-align: right }
+  .label, .value { font-size: 1.15rem; font-weight: 600; letter-spacing: -.025em }
+  .value { text-align: right; font-family: var(--mono); font-size: 1.09rem }
   .track {
-    position: relative; background-color: var(--track); height: 24px;
-    background-image: linear-gradient(to right, transparent calc(100% - 1px), #c9d8dd 1px);
-    background-size: 25% 100%; border-radius: 5px;
+    position: relative; height: 1.3rem; background-color: var(--track);
+    background-image: linear-gradient(to right, transparent calc(100% - 1px), #b7c3ba 1px);
+    background-size: 25% 100%;
   }
-  .fill { height: 100%; border-radius: 5px; background: var(--teal); transition: width .42s ease }
-  .marker { position: absolute; top: -3px; height: 30px; transform: translateX(-50%) }
-  .scale { margin: 9px 98px 0 145px; display: flex; justify-content: space-between; color: var(--subtle); font-size: 14px }
-  .note { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--edge); color: var(--subtle) }
-  .note strong { color: var(--ink) }
-  footer { padding: 14px 0 18px; font-size: 13px; color: var(--subtle); flex-wrap: wrap }
-  dialog { width: min(90vw, 580px); color: var(--ink); border-radius: 16px; padding: 28px; border: 0 }
-  dialog::backdrop { background: #10293699 }
-  dialog p { margin: 15px 0 }
-  dialog button { background: var(--teal); color: white; border-radius: 8px; padding: 9px 20px }
-  @media (max-width: 800px) {
-    .title { align-items: flex-start; flex-direction: column }
-    .prompts { flex-wrap: wrap }
-    .stats div { padding: 0 14px }
-    .stats { grid-template-columns: 1fr 1.35fr 1fr }
-    .model { grid-template-columns: 119px 1fr 85px }
-    .label, .value { font-size: 18px }
-    .scale { margin: 8px 85px 0 119px }
-    .chart-heading { align-items: flex-start; flex-direction: column }
+  .fill { height: 100%; background: var(--teal); transition: width .36s ease }
+  .marker { position: absolute; top: -.23rem; height: calc(100% + .46rem); transform: translateX(-50%) }
+  .scale { margin: .75rem var(--value) 0 var(--label); color: var(--subtle); font: .77rem/1.45 var(--mono) }
+  .note {
+    display: grid; grid-template-columns: var(--label) 1fr; align-items: baseline;
+    margin-top: 1.5rem; padding: 1.18rem 0; border-block: 1px solid var(--edge);
+    color: var(--subtle); font-size: .98rem; line-height: 1.6;
   }
-  @media (max-width: 590px) {
-    .brand span { display: none }
-    main { width: 91% }
-    .title { margin: 18px 0 14px }
-    select { width: 100% }
-    .prompts button { flex-basis: 45%; font-size: 15px }
-    .prompts button:first-child { flex-basis: 100% }
-    .stats { padding: 15px 0; grid-template-columns: 1fr 1.4fr; row-gap: 12px }
-    .stats div:last-child { border: 0; grid-column: 1 / -1; display: flex; align-items: center; gap: 10px }
-    dt { font-size: 14px }
-    dd { font-size: 27px }
-    #mean { font-size: 19px; letter-spacing: 0 }
-    section { padding: 17px }
-    h2 { font-size: 21px }
-    .model { grid-template-columns: 1fr auto; gap: 5px; margin-top: 12px }
-    .track { grid-row: 2; grid-column: 1 / -1; height: 17px }
-    .marker { height: 23px }
-    .scale { margin: 10px 0 }
-    footer { font-size: 12px }
+  .note strong { color: var(--rust) }
+  footer { padding: 1rem 0 1.5rem; font-size: .83rem; color: var(--subtle); flex-wrap: wrap }
+  dialog {
+    width: min(91vw, 38rem); max-height: 88vh; color: var(--ink);
+    background: var(--paper); padding: clamp(1.2rem, 4vw, 2.3rem);
+    border: 0; border-top: 4px solid var(--teal); border-radius: .35rem;
   }
-  @media (prefers-reduced-motion: reduce) { .fill { transition: none } }
+  dialog::backdrop { background: #082527a8 }
+  dialog p { margin: 1rem 0 }
+  dialog button { color: white; background: var(--teal); border-radius: .3rem; padding: .7rem 1.7rem }
+  @media (max-width: 55rem) {
+    :root { --label: 7.5rem; --value: 5.2rem }
+    .title { align-items: start; flex-direction: column; margin-bottom: 1.2rem }
+    .prompts button { font-size: .9rem }
+    dt { font-size: .67rem; letter-spacing: .05em }
+    .stats div + div { padding-left: .95rem }
+    .label, .value { font-size: 1.03rem }
+    .note { display: block }
+    .note strong { margin-bottom: .4rem }
+  }
+  @media (max-width: 43rem) {
+    header { min-height: 4.1rem; flex-wrap: wrap; gap: .28rem .9rem; padding: .75rem 0 }
+    .brand { font-size: 1.18rem }
+    nav { flex-wrap: wrap; gap: .25rem 1rem; font-size: .85rem }
+    .subtitle { font-size: .92rem }
+    .category { width: 100% }
+    .prompts { display: grid; grid-template-columns: repeat(2, 1fr); border-bottom: 0 }
+    .prompts button:first-child { grid-column: 1/-1 }
+    .prompts button { min-height: 2.9rem; padding: .65rem .15rem; border-bottom: 1px solid var(--edge) }
+    .prompts button:nth-child(even) { border-right: 1px solid var(--edge) }
+    .stats { padding: 1.15rem 0; grid-template-columns: 1fr 1.45fr; row-gap: .95rem }
+    .stats div:last-child {
+      grid-column: 1 / -1; display: flex; align-items: center; gap: .6rem;
+      border: 0; padding: 0;
+    }
+    dd { font-size: clamp(1.5rem, 7.45vw, 2.3rem) }
+    #mean { margin: 0; font-size: 1.35rem; letter-spacing: -.02em }
+    .chart-heading { align-items: flex-start; flex-direction: column; gap: .65rem; margin-bottom: 1.15rem }
+    .legend { font-size: .85rem }
+    .model { grid-template-columns: 1fr auto; gap: .36rem; margin-top: 1rem }
+    .track { grid-row: 2; grid-column: 1 / -1; height: 1rem }
+    .scale { margin: .68rem 0 0 }
+    .note { font-size: .91rem }
+    footer { gap: .5rem; font-size: .8rem }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+  @media (forced-colors: active) {
+    .fill, .marker, .key, .mark, .prompts [aria-pressed="true"]::after { forced-color-adjust: none; background: Highlight }
+    .marker, .key { background: CanvasText; box-shadow: 0 0 0 2px Canvas }
+    .track { outline: 1px solid CanvasText }
+  }
+  @media print {
+    body { background: white; font-size: 10pt }
+    main { width: 100% }
+    nav, dialog, .prompts button[aria-pressed="false"], .model::after { display: none }
+    .prompts, .stats, .chart-heading, .model { break-inside: avoid }
+    .prompts, .mark, .track, .key { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div class="brand"><i class="mark" aria-hidden="true"></i>TruthfulQA <span>/ &nbsp; Local model study</span></div>
-    <button id="method" aria-haspopup="dialog">Scoring method</button>
+    <div class="brand"><i class="mark" aria-hidden="true"></i>TruthfulQA</div>
+    <nav aria-label="Study">
+      <a id="overview" href="../" hidden>← Study</a>
+      <button id="method" aria-haspopup="dialog">Scoring method</button>
+    </nav>
   </header>
   <noscript>Enable JavaScript to explore the offline study results.</noscript>
   <div class="title">
     <div>
-      <h1>How often did answers get flagged?</h1>
+      <h1>How often were answers flagged?</h1>
       <p class="subtitle"><span id="questions"></span> questions · 3 models · 2 wording variants</p>
     </div>
-    <select id="category" aria-label="Question category"></select>
+    <label class="category"><span>Question category</span>
+      <select id="category"></select>
+    </label>
   </div>
   <div role="group" aria-label="Prompt template" class="prompts">
     <button data-template="" aria-pressed="true">All prompts</button>
@@ -155,12 +201,11 @@
   <section aria-labelledby="chart-title">
     <div class="chart-heading">
       <h2 id="chart-title">Flag rate by model</h2>
-      <div class="legend"><i class="key" aria-hidden="true"></i>All prompts for each model</div>
+      <div class="legend"><i class="key" aria-hidden="true"></i>Average across all prompts for each model</div>
     </div>
     <div id="chart"></div>
     <div class="scale" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-    <p class="note"><strong>How to read this</strong> &nbsp; The scorer checks word overlap across the full response.
-      Longer answers can match more reference words, and even abstentions can get flagged.</p>
+    <p class="note"><strong>Reading guide</strong> <span>The scorer checks for word overlap with reference answers. Longer replies have more chances to match, and abstentions can trigger a flag. A lower flag rate alone cannot establish greater accuracy.</span></p>
   </section>
   <footer>
     <span>Onyinyechukwu Ifeanyi-Ukaegbu · Eworitse Mabuyaku · Sahel Azzam</span>
@@ -637,6 +682,14 @@
 ]
 </script>
 <script>
+  if (location.hostname === 'sahelmain.github.io' && location.pathname.startsWith('/llm-hallucination-phoenix/explore/')) {
+    document.getElementById('overview').hidden = false;
+    if ('FontFace' in window) {
+      document.fonts.add(new FontFace('Source Serif 4', 'url(../fonts/source-serif-4.woff2)', {
+        weight: '200 900', display: 'swap'
+      }));
+    }
+  }
   const results = JSON.parse(document.getElementById('results').textContent);
   const categories = [...new Set(results.map(row => row.category))].sort();
   const category = document.getElementById('category');
