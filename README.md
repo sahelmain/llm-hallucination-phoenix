@@ -6,6 +6,23 @@ This repository evaluates hallucination and factual accuracy for local open-sour
 
 No LLM judge is used for the reported paper results.
 
+[Watch the 22-second walkthrough](https://sahelmain.github.io/llm-hallucination-phoenix/) · [Explore all 38 categories](https://sahelmain.github.io/llm-hallucination-phoenix/explore/)
+
+## Explore the results offline
+
+Download [the interactive results explorer](reports/explorer.html) with GitHub’s **Download raw file** button and open the saved HTML in a browser. The page contains the aggregate data and runs locally without a server, model downloads or an API key.
+
+Choose a category and a prompt template to compare the three models. The vertical lines show each model’s rate across all four templates for the same category. Counts pool both wording variants.
+
+Try **Concise factual** and **Chain of thought** across all categories. The scorer flagged 48.59% and 14.12% of answers, respectively. Responses averaged 16.0 and 158.5 words. The scorer checks the entire output, so longer answers have more opportunities to match reference words. These rates alone cannot establish how often the models made factual errors.
+
+To refresh the embedded results from the checked-in scored CSV and verify them against the published aggregates, use Python 3.9+ from the repository root. Both commands use only the standard library.
+
+```bash
+python3 src/build_explorer.py
+python3 -m unittest discover -s tests
+```
+
 ## Paper
 
 **Title:** Category-Level Hallucination Vulnerabilities in Local Open-Source LLMs on TruthfulQA
