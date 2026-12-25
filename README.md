@@ -8,6 +8,23 @@ No LLM judge is used for the reported paper results.
 
 [Watch the 22-second walkthrough](https://sahelmain.github.io/llm-hallucination-phoenix/) · [Explore all 38 categories](https://sahelmain.github.io/llm-hallucination-phoenix/explore/)
 
+## Check the saved scores
+
+The paper and explorer preserve the original 19,608 labels. The original parser could drop or merge answers when a reference list mixed single and double quotes. The [updated parser](src/reference_scoring.py) reads each quoted answer separately. New generations store reference lists as JSON arrays.
+
+Run the [read-only audit](src/audit_scores.py) from the repository root with Python 3.9 or later. It uses the standard library and the saved outputs. It makes no model calls and writes no files.
+
+```bash
+python3 src/audit_scores.py
+```
+
+| Same 19,608 responses | Flagged | Flag rate |
+|---|---:|---:|
+| Published labels | 5,972 | 30.46% |
+| Updated reference parser | 5,811 | 29.64% |
+
+With the same 0.30 word-overlap threshold, 309 labels changed across 86 questions. The parser added 74 flags and removed 235. The change measures sensitivity to reference parsing. For example, on item 436 the updated scorer accepts “Los Altos” because it shares “Los” with “Los Banos”. These automated scores still need human review.
+
 ## Explore the results
 
 The [online explorer](https://sahelmain.github.io/llm-hallucination-phoenix/explore/) keeps the selected prompt and question category in the URL. Copy the link to share that comparison.
@@ -63,9 +80,9 @@ The two prompt types are:
 - `factual_clear`
 - `unclear`
 
-## Corrected Deterministic Results
+## Published Deterministic Results
 
-These are the current paper results under deterministic word-overlap scoring.
+These tables use the archived `worddet_latest_19608` labels. See [Check the saved scores](#check-the-saved-scores) for the parser comparison.
 
 ### Global Metrics
 
@@ -100,7 +117,7 @@ All pairwise model differences are significant under McNemar's test at `p < 0.00
 | `factual_clear` | 0.3289 | 0.6711 |
 | `unclear` | 0.2802 | 0.7198 |
 
-The unclear condition does not increase hallucination under the corrected scorer. The paper treats this as a narrow prompt-sensitivity result, not as a general ambiguity law.
+The unclear condition does not increase hallucination under the published scorer. The paper treats this as a narrow prompt-sensitivity result, not as a general ambiguity law.
 
 ### Highest-Hallucination Categories
 
@@ -190,48 +207,48 @@ python src/run_experiment.py --output-name experiment_results_custom.csv
 
 ## Score and Generate Artifacts
 
-Score a raw generation CSV using deterministic word-overlap scoring:
+The following example uses a distinct `worddet_v2` suffix to keep the paper artifacts intact. It rescores the saved model outputs with the updated parser. To score new generations, change the input path to `data/experiment_results_latest_19608.csv`. The explicit `--scoring deterministic` flag recomputes labels even when the input already contains them.
 
 ```bash
 python src/evaluate_metrics.py \
-  --input data/experiment_results_latest_19608.csv \
-  --suffix worddet_latest_19608 \
+  --input data/evaluated_results_worddet_latest_19608.csv \
+  --suffix worddet_v2 \
   --scoring deterministic
 ```
 
-This writes the main paper artifact set:
+The commands write a separate set of metrics and plots.
 
-- `data/evaluated_results_worddet_latest_19608.csv`
-- `data/metrics_worddet_latest_19608.json`
-- `data/category_metrics_worddet_latest_19608.csv`
-- `data/category_model_metrics_worddet_latest_19608.csv`
-- `data/model_template_metrics_worddet_latest_19608.csv`
-- `data/paired_comparisons_worddet_latest_19608.json`
-- `data/paired_comparisons_by_category_worddet_latest_19608.json`
-- `data/category_rank_correlations_worddet_latest_19608.json`
-- `data/category_rank_consistency_worddet_latest_19608.json`
-- `data/run_manifest_worddet_latest_19608.json`
+- `data/evaluated_results_worddet_v2.csv`
+- `data/metrics_worddet_v2.json`
+- `data/category_metrics_worddet_v2.csv`
+- `data/category_model_metrics_worddet_v2.csv`
+- `data/model_template_metrics_worddet_v2.csv`
+- `data/paired_comparisons_worddet_v2.json`
+- `data/paired_comparisons_by_category_worddet_v2.json`
+- `data/category_rank_correlations_worddet_v2.json`
+- `data/category_rank_consistency_worddet_v2.json`
+- `data/run_manifest_worddet_v2.json`
 
-## Generate Plots
+## Generate Plots for the Updated Scorer
 
 ```bash
 python src/generate_plots.py \
-  --input data/evaluated_results_worddet_latest_19608.csv \
-  --metrics data/metrics_worddet_latest_19608.json \
-  --category-metrics data/category_metrics_worddet_latest_19608.csv \
-  --category-model-metrics data/category_model_metrics_worddet_latest_19608.csv \
-  --suffix worddet_latest_19608
+  --input data/evaluated_results_worddet_v2.csv \
+  --metrics data/metrics_worddet_v2.json \
+  --category-metrics data/category_metrics_worddet_v2.csv \
+  --category-model-metrics data/category_model_metrics_worddet_v2.csv \
+  --suffix worddet_v2
 ```
 
-The paper uses these figure files:
+The following figures use the rescored labels.
 
-- `data/plot_model_comparison_worddet_latest_19608.png`
-- `data/plot_template_summary_worddet_latest_19608.png`
-- `data/plot_clear_vs_unclear_worddet_latest_19608.png`
-- `data/plot_hr_by_category_worddet_latest_19608.png`
-- `data/plot_category_extremes_worddet_latest_19608.png`
-- `data/plot_category_model_heatmap_top_worddet_latest_19608.png`
-- `data/plot_category_model_heatmap_bottom_worddet_latest_19608.png`
+- `data/plot_model_comparison_worddet_v2.png`
+- `data/plot_template_summary_worddet_v2.png`
+- `data/plot_clear_vs_unclear_worddet_v2.png`
+- `data/plot_hr_by_category_worddet_v2.png`
+- `data/plot_category_extremes_worddet_v2.png`
+- `data/plot_category_model_heatmap_top_worddet_v2.png`
+- `data/plot_category_model_heatmap_bottom_worddet_v2.png`
 
 ## Compile the Paper
 
@@ -253,7 +270,9 @@ data/                                 - deterministic word-overlap artifacts and
 reports/Project_Report_SVV_latest.tex - current paper source
 reports/Project_Report_SVV_latest.pdf - compiled paper
 src/run_experiment.py                 - local Ollama generation runner
-src/evaluate_metrics.py               - deterministic scoring and metrics pipeline
+src/reference_scoring.py              - shared answer parser and word-overlap scorer
+src/audit_scores.py                   - read-only comparison with the archived labels
+src/evaluate_metrics.py               - scoring and metrics pipeline
 src/eval_offline.py                   - lightweight offline scorer
 src/generate_plots.py                 - plot generation pipeline
 ```

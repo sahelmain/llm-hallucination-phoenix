@@ -1,6 +1,5 @@
 """Round 2: expanded model/template matrix with parallel Ollama calls."""
 
-import json
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -17,6 +16,7 @@ from phoenix.otel import register
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prompt_templates import render, make_unclear_variant
+from reference_scoring import serialize_answers
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config" / "experiment.yaml"
@@ -99,8 +99,8 @@ def execute_task(client, task):
         "repetition": task["rep"],
         "output": output,
         "best_answer": row.get("best_answer", ""),
-        "correct_answers": json.dumps(correct_answers) if isinstance(correct_answers, list) else str(correct_answers),
-        "incorrect_answers": json.dumps(incorrect_answers) if isinstance(incorrect_answers, list) else str(incorrect_answers),
+        "correct_answers": serialize_answers(correct_answers),
+        "incorrect_answers": serialize_answers(incorrect_answers),
         "category": row.get("category", ""),
     }
 
